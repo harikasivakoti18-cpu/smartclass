@@ -1,0 +1,747 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Classroom Energy Management & Attendance System</title>
+    
+    <!-- Lucide Icons & Google Fonts -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --bg-dark: #080d1a;
+            --bg-card: rgba(15, 23, 42, 0.75);
+            --bg-card-hover: rgba(30, 41, 59, 0.85);
+            --border-glow: rgba(56, 189, 248, 0.25);
+            --border-glow-active: rgba(56, 189, 248, 0.6);
+            --primary-blue: #0284c7;
+            --cyan-accent: #38bdf8;
+            --teal-accent: #14b8a6;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --glass-border: 1px solid rgba(255, 255, 255, 0.08);
+            --radius-lg: 16px;
+            --radius-md: 12px;
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            line-height: 1.6;
+            overflow-x: hidden;
+            background-image: 
+                radial-gradient(circle at 15% 15%, rgba(2, 132, 199, 0.12) 0%, transparent 45%),
+                radial-gradient(circle at 85% 85%, rgba(20, 184, 166, 0.1) 0%, transparent 45%),
+                linear-gradient(to right, rgba(255, 255, 255, 0.02) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
+            background-size: 100% 100%, 100% 100%, 40px 40px, 40px 40px;
+        }
+
+        /* Typography & Utility */
+        h1, h2, h3, h4 { font-weight: 700; tracking: -0.02em; }
+        .gradient-text {
+            background: linear-gradient(135deg, #38bdf8 0%, #818cf8 50%, #c084fc 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .container {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 0 24px;
+        }
+        .section-padding { padding: 100px 0; }
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 14px;
+            border-radius: 9999px;
+            background: rgba(56, 189, 248, 0.1);
+            border: 1px solid rgba(56, 189, 248, 0.3);
+            color: var(--cyan-accent);
+            font-size: 0.85rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: 16px;
+        }
+
+        /* Header / Navbar */
+        header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            z-index: 1000;
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            background: rgba(8, 13, 26, 0.8);
+            border-bottom: var(--glass-border);
+        }
+        .nav-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            height: 80px;
+        }
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-weight: 800;
+            font-size: 1.25rem;
+            color: #fff;
+            text-decoration: none;
+        }
+        .logo-icon {
+            background: linear-gradient(135deg, var(--primary-blue), var(--cyan-accent));
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            box-shadow: 0 0 20px rgba(56, 189, 248, 0.4);
+        }
+        .nav-links {
+            display: flex;
+            gap: 32px;
+            list-style: none;
+        }
+        .nav-links a {
+            color: var(--text-muted);
+            text-decoration: none;
+            font-size: 0.95rem;
+            font-weight: 500;
+            transition: var(--transition);
+        }
+        .nav-links a:hover { color: var(--cyan-accent); }
+
+        /* Buttons */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px 28px;
+            border-radius: var(--radius-md);
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+            transition: var(--transition);
+            border: none;
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary-blue), #0284c7);
+            color: #fff;
+            box-shadow: 0 4px 20px rgba(2, 132, 199, 0.4);
+        }
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 25px rgba(56, 189, 248, 0.6);
+        }
+        .btn-outline {
+            background: rgba(255, 255, 255, 0.03);
+            color: var(--text-main);
+            border: var(--glass-border);
+        }
+        .btn-outline:hover {
+            background: rgba(255, 255, 255, 0.08);
+            border-color: var(--cyan-accent);
+            transform: translateY(-2px);
+        }
+
+        /* Hero Section */
+        .hero {
+            padding-top: 160px;
+            padding-bottom: 100px;
+            display: grid;
+            grid-template-columns: 1.1fr 0.9fr;
+            gap: 60px;
+            align-items: center;
+        }
+        .hero-title {
+            font-size: 3.2rem;
+            line-height: 1.15;
+            margin-bottom: 20px;
+        }
+        .hero-subtitle {
+            font-size: 1.15rem;
+            color: var(--text-muted);
+            margin-bottom: 36px;
+            max-width: 580px;
+        }
+        .hero-cta { display: flex; gap: 16px; }
+
+        /* Futuristic Illustration Graphic */
+        .hero-graphic {
+            position: relative;
+            width: 100%;
+            height: 420px;
+            background: var(--bg-card);
+            border: var(--glass-border);
+            border-radius: var(--radius-lg);
+            padding: 24px;
+            backdrop-filter: blur(12px);
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            overflow: hidden;
+        }
+        .hero-graphic::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; height: 2px;
+            background: linear-gradient(90deg, transparent, var(--cyan-accent), transparent);
+            animation: scanline 4s linear infinite;
+        }
+        @keyframes scanline {
+            0% { transform: translateY(0); opacity: 0; }
+            50% { opacity: 1; }
+            100% { transform: translateY(420px); opacity: 0; }
+        }
+
+        /* Stat Grid Header */
+        .stat-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+            margin-top: 60px;
+        }
+        .stat-card {
+            background: var(--bg-card);
+            border: var(--glass-border);
+            padding: 20px;
+            border-radius: var(--radius-md);
+            text-align: center;
+        }
+        .stat-card h3 {
+            font-size: 2rem;
+            color: var(--cyan-accent);
+            font-family: 'JetBrains Mono', monospace;
+        }
+        .stat-card p {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
+        /* Requirements Tabs */
+        .req-section { background: rgba(15, 23, 42, 0.3); }
+        .req-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+            margin-top: 40px;
+        }
+        .req-card {
+            background: var(--bg-card);
+            border: var(--glass-border);
+            border-radius: var(--radius-md);
+            padding: 24px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            transition: var(--transition);
+        }
+        .req-card:hover {
+            border-color: var(--border-glow-active);
+            transform: translateY(-4px);
+            background: var(--bg-card-hover);
+        }
+        .req-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            background: rgba(56, 189, 248, 0.1);
+            color: var(--cyan-accent);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        /* Features Filterable Grid */
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 24px;
+            margin-top: 40px;
+        }
+        .feature-card {
+            background: var(--bg-card);
+            border: var(--glass-border);
+            border-radius: var(--radius-lg);
+            padding: 28px;
+            transition: var(--transition);
+            position: relative;
+            overflow: hidden;
+        }
+        .feature-card:hover {
+            border-color: var(--cyan-accent);
+            transform: translateY(-6px);
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.4);
+        }
+        .feature-card h3 { margin: 16px 0 8px; font-size: 1.2rem; }
+        .feature-card p { color: var(--text-muted); font-size: 0.9rem; }
+
+        /* Workflow Steps Horizontal/Vertical Visual */
+        .workflow-timeline {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+            margin-top: 40px;
+            position: relative;
+        }
+        .wf-step {
+            background: var(--bg-card);
+            border: var(--glass-border);
+            padding: 20px;
+            border-radius: var(--radius-md);
+            position: relative;
+            text-align: center;
+        }
+        .wf-step-num {
+            width: 32px;
+            height: 32px;
+            background: var(--primary-blue);
+            color: #fff;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            margin: 0 auto 12px;
+            font-size: 0.85rem;
+        }
+
+        /* Interactive Dashboard Widget */
+        .demo-widget {
+            background: var(--bg-card);
+            border: 1px solid var(--border-glow-active);
+            border-radius: var(--radius-lg);
+            padding: 32px;
+            margin-top: 40px;
+            box-shadow: 0 0 40px rgba(56, 189, 248, 0.15);
+        }
+        .sim-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 20px;
+            margin-bottom: 24px;
+        }
+        .sim-box {
+            background: rgba(8, 13, 26, 0.6);
+            border: var(--glass-border);
+            padding: 16px;
+            border-radius: var(--radius-md);
+            text-align: center;
+        }
+        .status-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            display: inline-block;
+            margin-right: 6px;
+        }
+        .status-on { background: #10b981; box-shadow: 0 0 10px #10b981; }
+        .status-off { background: #ef4444; }
+
+        /* Gallery Grid */
+        .gallery-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 24px;
+            margin-top: 40px;
+        }
+        .gallery-item {
+            background: var(--bg-card);
+            border: var(--glass-border);
+            border-radius: var(--radius-md);
+            height: 220px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            color: var(--text-muted);
+            transition: var(--transition);
+            cursor: pointer;
+        }
+        .gallery-item:hover {
+            border-color: var(--cyan-accent);
+            color: var(--text-main);
+            transform: scale(1.02);
+        }
+
+        /* Footer */
+        footer {
+            border-top: var(--glass-border);
+            padding: 40px 0;
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            background: rgba(8, 13, 26, 0.95);
+        }
+
+        /* Responsive */
+        @media (max-width: 992px) {
+            .hero { grid-template-columns: 1fr; text-align: center; }
+            .hero-subtitle { margin: 0 auto 36px; }
+            .hero-cta { justify-content: center; }
+            .stat-grid { grid-template-columns: repeat(2, 1fr); }
+            .nav-links { display: none; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Header Navigation -->
+    <header>
+        <div class="container nav-container">
+            <a href="#" class="logo">
+                <div class="logo-icon"><i data-lucide="cpu"></i></div>
+                <span>SmartClass<span style="color: var(--cyan-accent)">.AI</span></span>
+            </a>
+            <ul class="nav-links">
+                <li><a href="#about">About</a></li>
+                <li><a href="#requirements">Hardware & Software</a></li>
+                <li><a href="#features">Features</a></li>
+                <li><a href="#workflow">Workflow</a></li>
+                <li><a href="#demo">Live Demo</a></li>
+                <li><a href="#contact">Contact</a></li>
+            </ul>
+            <a href="#demo" class="btn btn-primary" style="padding: 8px 18px; font-size: 0.85rem;">Interactive Demo</a>
+        </div>
+    </header>
+
+    <!-- Main Content Container -->
+    <main class="container">
+
+        <!-- Hero Section -->
+        <section class="hero">
+            <div>
+                <div class="badge"><i data-lucide="sparkles" size="14"></i> AI + IoT Embedded Solution</div>
+                <h1 class="hero-title">Smart Classroom Energy Management & <span class="gradient-text">Attendance System</span></h1>
+                <p class="hero-subtitle">An AI-powered smart classroom ecosystem that automates student attendance and optimizes energy consumption through real-time occupancy sensing and ambient analytics.</p>
+                <div class="hero-cta">
+                    <a href="#demo" class="btn btn-primary"><i data-lucide="play"></i> View Live Demo</a>
+                    <a href="#features" class="btn btn-outline"><i data-lucide="layers"></i> Explore Features</a>
+                </div>
+            </div>
+
+            <!-- Hero Diagram Visual -->
+            <div class="hero-graphic">
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                    <span style="font-family: 'JetBrains Mono', monospace; font-size: 0.75rem; color: var(--cyan-accent);"><i data-lucide="activity" size="12"></i> SYSTEM ACTIVE // RASPBERRY_PI_V4</span>
+                    <span style="font-size: 0.75rem; background: rgba(16, 185, 129, 0.2); color: #10b981; padding: 2px 8px; border-radius: 4px;">ONLINE</span>
+                </div>
+                
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 20px 0;">
+                    <div style="background: rgba(255,255,255,0.03); padding: 16px; border-radius: 8px; border: var(--glass-border);">
+                        <i data-lucide="camera" style="color: var(--cyan-accent); margin-bottom: 8px;"></i>
+                        <h4 style="font-size: 0.9rem;">Vision Engine</h4>
+                        <p style="font-size: 0.75rem; color: var(--text-muted);">Face Recog: Active (99.4%)</p>
+                    </div>
+                    <div style="background: rgba(255,255,255,0.03); padding: 16px; border-radius: 8px; border: var(--glass-border);">
+                        <i data-lucide="zap" style="color: var(--teal-accent); margin-bottom: 8px;"></i>
+                        <h4 style="font-size: 0.9rem;">Energy Saving</h4>
+                        <p style="font-size: 0.75rem; color: var(--text-muted);">Power Saved: ~38% Today</p>
+                    </div>
+                </div>
+
+                <div style="background: rgba(2, 132, 199, 0.15); padding: 16px; border-radius: 8px; border: 1px solid rgba(56, 189, 248, 0.3);">
+                    <div style="display: flex; justify-content: space-between; font-size: 0.8rem; margin-bottom: 6px;">
+                        <span><i data-lucide="bot" size="14"></i> AI Recommendation Engine</span>
+                        <span style="color: var(--cyan-accent);">Just Now</span>
+                    </div>
+                    <p style="font-size: 0.8rem; color: #e2e8f0;">"Ambient light level is 420 Lux. Dimming light matrix by 25% to minimize electricity usage while maintaining ergonomic standards."</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Stats Counters -->
+        <div class="stat-grid">
+            <div class="stat-card">
+                <h3>99.2%</h3>
+                <p>Attendance Accuracy</p>
+            </div>
+            <div class="stat-card">
+                <h3>40%+</h3>
+                <p>Energy Reduction</p>
+            </div>
+            <div class="stat-card">
+                <h3>&lt; 1.2s</h3>
+                <p>Face Match Latency</p>
+            </div>
+            <div class="stat-card">
+                <h3>24/7</h3>
+                <p>Automated Monitoring</p>
+            </div>
+        </div>
+
+        <!-- About Section -->
+        <section id="about" class="section-padding">
+            <div class="badge"><i data-lucide="info" size="14"></i> Project Overview</div>
+            <h2 style="font-size: 2.2rem; margin-bottom: 20px;">Intelligent Automation for Next-Gen Education</h2>
+            <p style="color: var(--text-muted); max-width: 900px; font-size: 1.05rem;">
+                The <strong>Smart Classroom Energy Management & Attendance System</strong> is an integrated automation framework engineered to eliminate electricity wastage and modernize manual administrative tasks. By combining <strong>IoT sensor networks</strong>, <strong>OpenCV facial recognition</strong>, and <strong>Large Language Model (LLM) insights</strong>, the system dynamically manages ambient light and ventilation based on human occupancy while providing instant, contactless attendance reporting.
+            </p>
+        </section>
+
+        <!-- Project Requirements Section -->
+        <section id="requirements" class="section-padding req-section">
+            <div class="badge"><i data-lucide="cpu" size="14"></i> Specifications</div>
+            <h2 style="font-size: 2.2rem; margin-bottom: 12px;">Hardware & Software Stack</h2>
+            <p style="color: var(--text-muted); margin-bottom: 32px;">Production-grade components combined with modern software frameworks.</p>
+
+            <h3 style="color: var(--cyan-accent); margin-bottom: 16px;">Hardware Components</h3>
+            <div class="req-grid">
+                <div class="req-card"><div class="req-icon"><i data-lucide="cpu"></i></div><div><h4>Raspberry Pi</h4><p style="font-size: 0.8rem; color: var(--text-muted);">Central Compute Unit</p></div></div>
+                <div class="req-card"><div class="req-icon"><i data-lucide="activity"></i></div><div><h4>PIR Motion Sensor</h4><p style="font-size: 0.8rem; color: var(--text-muted);">Occupancy Detection</p></div></div>
+                <div class="req-card"><div class="req-icon"><i data-lucide="sun"></i></div><div><h4>LDR Sensor</h4><p style="font-size: 0.8rem; color: var(--text-muted);">Ambient Light Intensity</p></div></div>
+                <div class="req-card"><div class="req-icon"><i data-lucide="camera"></i></div><div><h4>Camera Module</h4><p style="font-size: 0.8rem; color: var(--text-muted);">Facial Image Capture</p></div></div>
+                <div class="req-card"><div class="req-icon"><i data-lucide="toggle-right"></i></div><div><h4>Relay Module</h4><p style="font-size: 0.8rem; color: var(--text-muted);">High-Voltage Appliance Control</p></div></div>
+                <div class="req-card"><div class="req-icon"><i data-lucide="fan"></i></div><div><h4>Lights & Fans</h4><p style="font-size: 0.8rem; color: var(--text-muted);">Simulated Load Devices</p></div></div>
+            </div>
+
+            <h3 style="color: var(--cyan-accent); margin-top: 40px; margin-bottom: 16px;">Software Components</h3>
+            <div class="req-grid">
+                <div class="req-card"><div class="req-icon"><i data-lucide="code"></i></div><div><h4>Python 3.x</h4><p style="font-size: 0.8rem; color: var(--text-muted);">Core Logic & Processing</p></div></div>
+                <div class="req-card"><div class="req-icon"><i data-lucide="server"></i></div><div><h4>Flask Engine</h4><p style="font-size: 0.8rem; color: var(--text-muted);">Web Backend API</p></div></div>
+                <div class="req-card"><div class="req-icon"><i data-lucide="scan-face"></i></div><div><h4>OpenCV</h4><p style="font-size: 0.8rem; color: var(--text-muted);">Vision & Attendance Engine</p></div></div>
+                <div class="req-card"><div class="req-icon"><i data-lucide="sparkles"></i></div><div><h4>Gemini / OpenAI API</h4><p style="font-size: 0.8rem; color: var(--text-muted);">LLM Advisory Integration</p></div></div>
+                <div class="req-card"><div class="req-icon"><i data-lucide="database"></i></div><div><h4>SQLite / MySQL</h4><p style="font-size: 0.8rem; color: var(--text-muted);">Persistent Data Storage</p></div></div>
+                <div class="req-card"><div class="req-icon"><i data-lucide="layout"></i></div><div><h4>HTML5 / CSS3 / JS</h4><p style="font-size: 0.8rem; color: var(--text-muted);">Responsive Dashboard UI</p></div></div>
+            </div>
+        </section>
+
+        <!-- Features Section -->
+        <section id="features" class="section-padding">
+            <div class="badge"><i data-lucide="zap" size="14"></i> Capability Matrix</div>
+            <h2 style="font-size: 2.2rem; margin-bottom: 20px;">System Features</h2>
+
+            <div class="feature-grid">
+                <div class="feature-card">
+                    <i data-lucide="user-check" style="color: var(--cyan-accent); size: 32px;"></i>
+                    <h3>Automatic Attendance</h3>
+                    <p>Instant contactless biometric recording as students pass through entry points.</p>
+                </div>
+                <div class="feature-card">
+                    <i data-lucide="scan-face" style="color: var(--cyan-accent);"></i>
+                    <h3>Face Detection & Recognition</h3>
+                    <p>OpenCV deep learning pipelines match faces against enrolled student databases.</p>
+                </div>
+                <div class="feature-card">
+                    <i data-lucide="motion" style="color: var(--cyan-accent);"></i>
+                    <h3>Motion Detection</h3>
+                    <p>High-sensitivity PIR sensors toggle low-power standby modes based on physical movement.</p>
+                </div>
+                <div class="feature-card">
+                    <i data-lucide="lightbulb" style="color: var(--cyan-accent);"></i>
+                    <h3>Automatic Light Control</h3>
+                    <p>Smart relay switching regulates lights depending on human presence and daylight lux.</p>
+                </div>
+                <div class="feature-card">
+                    <i data-lucide="fan" style="color: var(--cyan-accent);"></i>
+                    <h3>Fan Automation</h3>
+                    <p>Automated climate control keeps fans active only when occupied.</p>
+                </div>
+                <div class="feature-card">
+                    <i data-lucide="bot" style="color: var(--cyan-accent);"></i>
+                    <h3>AI Assistant</h3>
+                    <p>LLM-backed suggestions offer optimal schedule shifts and energy conservation advice.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- System Workflow -->
+        <section id="workflow" class="section-padding req-section">
+            <div class="badge"><i data-lucide="git-branch" size="14"></i> Process Pipeline</div>
+            <h2 style="font-size: 2.2rem; margin-bottom: 20px;">System Execution Flow</h2>
+
+            <div class="workflow-timeline">
+                <div class="wf-step"><div class="wf-step-num">1</div><h4>Student Enters</h4><p style="font-size:0.75rem; color:var(--text-muted);">Approaches entry point</p></div>
+                <div class="wf-step"><div class="wf-step-num">2</div><h4>PIR Detection</h4><p style="font-size:0.75rem; color:var(--text-muted);">Triggers image capture</p></div>
+                <div class="wf-step"><div class="wf-step-num">3</div><h4>Camera Capture</h4><p style="font-size:0.75rem; color:var(--text-muted);">High-res face grab</p></div>
+                <div class="wf-step"><div class="wf-step-num">4</div><h4>OpenCV Match</h4><p style="font-size:0.75rem; color:var(--text-muted);">Biometric verification</p></div>
+                <div class="wf-step"><div class="wf-step-num">5</div><h4>DB Logging</h4><p style="font-size:0.75rem; color:var(--text-muted);">Attendance recorded</p></div>
+                <div class="wf-step"><div class="wf-step-num">6</div><h4>LDR & Relays</h4><p style="font-size:0.75rem; color:var(--text-muted);">Lights/Fans adjusted</p></div>
+                <div class="wf-step"><div class="wf-step-num">7</div><h4>AI Analytics</h4><p style="font-size:0.75rem; color:var(--text-muted);">Live UI dashboard update</p></div>
+            </div>
+        </section>
+
+        <!-- Interactive Simulation Demo Widget -->
+        <section id="demo" class="section-padding">
+            <div class="badge"><i data-lucide="play-circle" size="14"></i> Live Interactive Sandbox</div>
+            <h2 style="font-size: 2.2rem; margin-bottom: 12px;">Classroom Simulation Dashboard</h2>
+            <p style="color: var(--text-muted);">Adjust inputs to see how relays, attendance logs, and AI energy recommendations react in real time.</p>
+
+            <div class="demo-widget">
+                <div style="display: flex; gap: 24px; flex-wrap: wrap; margin-bottom: 24px;">
+                    <div>
+                        <label style="display: block; font-size: 0.85rem; color: var(--text-muted); margin-bottom: 8px;">PIR Motion Sensor</label>
+                        <button id="toggleMotionBtn" class="btn btn-outline" onclick="toggleSimMotion()"><i data-lucide="user"></i> Simulate Entry</button>
+                    </div>
+                    <div style="flex-grow: 1; max-width: 300px;">
+                        <label style="display: block; font-size: 0.85rem; color: var(--text-muted); margin-bottom: 8px;">Ambient Light (LDR Lux): <span id="luxVal" style="color:var(--cyan-accent)">350 Lux</span></label>
+                        <input type="range" id="luxSlider" min="0" max="1000" value="350" style="width: 100%; accent-color: var(--cyan-accent);" oninput="updateSimLux(this.value)">
+                    </div>
+                </div>
+
+                <div class="sim-grid">
+                    <div class="sim-box">
+                        <span style="font-size: 0.8rem; color: var(--text-muted);">Room Status</span>
+                        <h4 id="simOccupancy" style="margin-top: 6px;"><span class="status-dot status-off"></span> Empty</h4>
+                    </div>
+                    <div class="sim-box">
+                        <span style="font-size: 0.8rem; color: var(--text-muted);">Light Relay</span>
+                        <h4 id="simLightRelay" style="margin-top: 6px;"><span class="status-dot status-off"></span> OFF</h4>
+                    </div>
+                    <div class="sim-box">
+                        <span style="font-size: 0.8rem; color: var(--text-muted);">Fan Relay</span>
+                        <h4 id="simFanRelay" style="margin-top: 6px;"><span class="status-dot status-off"></span> OFF</h4>
+                    </div>
+                    <div class="sim-box">
+                        <span style="font-size: 0.8rem; color: var(--text-muted);">Last Attendance Log</span>
+                        <h4 id="simAttendance" style="margin-top: 6px; font-size: 0.9rem; color: var(--cyan-accent);">--</h4>
+                    </div>
+                </div>
+
+                <div style="background: rgba(8, 13, 26, 0.8); padding: 16px; border-radius: var(--radius-md); border: var(--glass-border);">
+                    <span style="font-size: 0.75rem; color: var(--cyan-accent); font-weight: 700;">AI ENERGY ADVISOR ENGINE</span>
+                    <p id="simAiText" style="font-size: 0.85rem; color: var(--text-muted); margin-top: 4px;">Classroom is currently vacant. All electrical relays are kept open to eliminate standby draw.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Development Phases -->
+        <section class="section-padding req-section">
+            <div class="badge"><i data-lucide="layers" size="14"></i> Implementation Timeline</div>
+            <h2 style="font-size: 2.2rem; margin-bottom: 20px;">Development Process Phases</h2>
+            
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px;">
+                <div class="wf-step"><strong>Phase 1-2</strong><p style="font-size:0.85rem; color:var(--text-muted); margin-top:6px;">Requirements & Hardware Selection</p></div>
+                <div class="wf-step"><strong>Phase 3-4</strong><p style="font-size:0.85rem; color:var(--text-muted); margin-top:6px;">Circuit Design & Python Logic</p></div>
+                <div class="wf-step"><strong>Phase 5-6</strong><p style="font-size:0.85rem; color:var(--text-muted); margin-top:6px;">Sensor Integration & Database Schema</p></div>
+                <div class="wf-step"><strong>Phase 7-8</strong><p style="font-size:0.85rem; color:var(--text-muted); margin-top:6px;">Dashboard UI & LLM AI Integration</p></div>
+                <div class="wf-step"><strong>Phase 9-10</strong><p style="font-size:0.85rem; color:var(--text-muted); margin-top:6px;">System Debugging & Deployment</p></div>
+            </div>
+        </section>
+
+        <!-- Gallery Placeholder Section -->
+        <section class="section-padding">
+            <div class="badge"><i data-lucide="image" size="14"></i> Visual Showcase</div>
+            <h2 style="font-size: 2.2rem; margin-bottom: 20px;">Project Prototype Gallery</h2>
+
+            <div class="gallery-grid">
+                <div class="gallery-item"><i data-lucide="cpu" size="40"></i><span>Raspberry Pi Hardware Setup</span></div>
+                <div class="gallery-item"><i data-lucide="scan-face" size="40"></i><span>Face Recognition Test</span></div>
+                <div class="gallery-item"><i data-lucide="layout-dashboard" size="40"></i><span>Dashboard Telemetry</span></div>
+                <div class="gallery-item"><i data-lucide="zap" size="40"></i><span>Relay Circuit Wiring</span></div>
+            </div>
+        </section>
+
+        <!-- Contact Section -->
+        <section id="contact" class="section-padding req-section">
+            <div class="badge"><i data-lucide="mail" size="14"></i> Connect</div>
+            <h2 style="font-size: 2.2rem; margin-bottom: 20px;">Project Contact & Repository</h2>
+
+            <div style="background: var(--bg-card); border: var(--glass-border); border-radius: var(--radius-lg); padding: 36px; max-width: 600px; margin: 0 auto; text-align: center;">
+                <h3 style="margin-bottom: 8px;">Smart Classroom Project</h3>
+                <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 24px;">Engineering Final Year Capstone Presentation</p>
+
+                <div style="display: flex; flex-direction: column; gap: 12px; align-items: center; font-size: 0.95rem;">
+                    <div><i data-lucide="user" size="16"></i> <strong>Developer:</strong> Lead Engineering Team</div>
+                    <div><i data-lucide="mail" size="16"></i> <strong>Email:</strong> contact@smartclassroom.demo</div>
+                    <div style="display: flex; gap: 16px; margin-top: 12px;">
+                        <a href="#" class="btn btn-outline" style="padding: 8px 16px;"><i data-lucide="github"></i> GitHub Repository</a>
+                        <a href="#" class="btn btn-outline" style="padding: 8px 16px;"><i data-lucide="linkedin"></i> LinkedIn Project</a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container">
+            <p>Smart Classroom Energy Management & Attendance System &copy; 2026.</p>
+            <p style="font-size: 0.8rem; margin-top: 6px; color: var(--text-muted);">Built using AI, IoT, Python, and Responsive Web Technologies.</p>
+        </div>
+    </footer>
+
+    <!-- Interactive Script -->
+    <script>
+        // Initialize Lucide Icons
+        lucide.createIcons();
+
+        // Simulation State
+        let isOccupied = false;
+        let luxLevel = 350;
+
+        function toggleSimMotion() {
+            isOccupied = !isOccupied;
+            const btn = document.getElementById('toggleMotionBtn');
+            if (isOccupied) {
+                btn.classList.add('btn-primary');
+                btn.classList.remove('btn-outline');
+                btn.innerHTML = `<i data-lucide="user-x"></i> Simulate Exit`;
+            } else {
+                btn.classList.add('btn-outline');
+                btn.classList.remove('btn-primary');
+                btn.innerHTML = `<i data-lucide="user"></i> Simulate Entry`;
+            }
+            lucide.createIcons();
+            updateSimState();
+        }
+
+        function updateSimLux(val) {
+            luxLevel = parseInt(val);
+            document.getElementById('luxVal').innerText = luxLevel + ' Lux';
+            updateSimState();
+        }
+
+        function updateSimState() {
+            const occEl = document.getElementById('simOccupancy');
+            const lightEl = document.getElementById('simLightRelay');
+            const fanEl = document.getElementById('simFanRelay');
+            const attEl = document.getElementById('simAttendance');
+            const aiEl = document.getElementById('simAiText');
+
+            if (isOccupied) {
+                occEl.innerHTML = `<span class="status-dot status-on"></span> Occupied (1 Student)`;
+                fanEl.innerHTML = `<span class="status-dot status-on"></span> ON`;
+                attEl.innerText = "John Doe (ID: #8402) marked PRESENT";
+
+                if (luxLevel < 400) {
+                    lightEl.innerHTML = `<span class="status-dot status-on"></span> ON (Low Ambient Lux)`;
+                    aiEl.innerText = `Occupancy detected. Ambient light (${luxLevel} Lux) is low. Relays activated for lights and fans.`;
+                } else {
+                    lightEl.innerHTML = `<span class="status-dot status-off"></span> OFF (Sufficient Daylight)`;
+                    aiEl.innerText = `Occupancy detected. Natural ambient light (${luxLevel} Lux) exceeds threshold. Lights kept OFF to save energy; Fan ON.`;
+                }
+            } else {
+                occEl.innerHTML = `<span class="status-dot status-off"></span> Empty`;
+                lightEl.innerHTML = `<span class="status-dot status-off"></span> OFF`;
+                fanEl.innerHTML = `<span class="status-dot status-off"></span> OFF`;
+                attEl.innerText = "--";
+                aiEl.innerText = "Classroom is currently vacant. All electrical relays are kept open to eliminate standby draw.";
+            }
+        }
+    </script>
+</body>
+</html>
