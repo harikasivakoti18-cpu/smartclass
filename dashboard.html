@@ -1,0 +1,1086 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Smart Classroom - AI Energy Management & Attendance System</title>
+  
+  <!-- Font & Chart.js CDN -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <style>
+    :root {
+      --bg-dark: #0a0e1a;
+      --bg-card: rgba(18, 26, 47, 0.75);
+      --border-card: rgba(255, 255, 255, 0.08);
+      --primary: #3b82f6;
+      --primary-glow: rgba(59, 130, 246, 0.4);
+      --secondary: #8b5cf6;
+      --secondary-glow: rgba(139, 92, 246, 0.4);
+      --accent: #10b981;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --text-main: #f3f4f6;
+      --text-muted: #9ca3af;
+      --font-main: 'Inter', sans-serif;
+      --font-code: 'JetBrains Mono', monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg-dark);
+      color: var(--text-main);
+      font-family: var(--font-main);
+      line-height: 1.5;
+      overflow-x: hidden;
+    }
+
+    /* Ambient Glow Background Background */
+    .ambient-bg {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: -1;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .glow-orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(120px);
+      opacity: 0.15;
+    }
+
+    .glow-1 { top: -10%; left: -10%; width: 500px; height: 500px; background: var(--primary); }
+    .glow-2 { bottom: -10%; right: -10%; width: 600px; height: 600px; background: var(--secondary); }
+    .glow-3 { top: 40%; left: 40%; width: 400px; height: 400px; background: var(--accent); }
+
+    /* Navigation */
+    nav {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(10, 14, 26, 0.85);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border-card);
+      padding: 1rem 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      font-weight: 800;
+      font-size: 1.25rem;
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 1.5rem;
+      list-style: none;
+    }
+
+    .nav-links a {
+      color: var(--text-muted);
+      text-decoration: none;
+      font-size: 0.9rem;
+      font-weight: 500;
+      transition: color 0.2s ease;
+    }
+
+    .nav-links a:hover { color: var(--text-main); }
+
+    .btn {
+      padding: 0.6rem 1.2rem;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.875rem;
+      cursor: pointer;
+      border: none;
+      transition: all 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      color: white;
+      box-shadow: 0 4px 14px var(--primary-glow);
+    }
+
+    .btn-primary:hover {
+      opacity: 0.9;
+      transform: translateY(-1px);
+    }
+
+    .btn-outline {
+      background: transparent;
+      border: 1px solid var(--border-card);
+      color: var(--text-main);
+    }
+
+    .btn-outline:hover {
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    /* Layout Container */
+    .container {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 2rem;
+    }
+
+    /* Section Typography */
+    .section-header {
+      margin-bottom: 2rem;
+    }
+
+    .section-title {
+      font-size: 1.75rem;
+      font-weight: 700;
+      margin-bottom: 0.5rem;
+    }
+
+    .section-desc {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+    }
+
+    /* Hero Section */
+    .hero {
+      padding: 4rem 0 2rem;
+      text-align: center;
+      max-width: 800px;
+      margin: 0 auto;
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.4rem 1rem;
+      border-radius: 20px;
+      background: rgba(59, 130, 246, 0.1);
+      border: 1px solid rgba(59, 130, 246, 0.3);
+      color: var(--primary);
+      font-size: 0.8rem;
+      font-weight: 600;
+      margin-bottom: 1.5rem;
+    }
+
+    .hero h1 {
+      font-size: 3rem;
+      font-weight: 800;
+      line-height: 1.2;
+      margin-bottom: 1rem;
+    }
+
+    .hero p {
+      color: var(--text-muted);
+      font-size: 1.1rem;
+      margin-bottom: 2rem;
+    }
+
+    /* Grid Architecture */
+    .grid-main {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 1.5rem;
+      margin-bottom: 2rem;
+    }
+
+    .glass-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-card);
+      border-radius: 16px;
+      padding: 1.5rem;
+      backdrop-filter: blur(16px);
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+    }
+
+    /* Interactive Visual Classroom Canvas */
+    .classroom-canvas {
+      position: relative;
+      height: 380px;
+      background: #111827;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 1.5rem;
+      transition: background 0.5s ease;
+    }
+
+    .classroom-canvas.day-mode { background: #1f293d; }
+    .classroom-canvas.night-mode { background: #0b0f19; }
+
+    /* Ceiling Fixtures */
+    .ceiling-fixtures {
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      width: 100%;
+    }
+
+    .light-fixture {
+      width: 60px;
+      height: 12px;
+      background: #374151;
+      border-radius: 6px;
+      position: relative;
+      transition: all 0.3s ease;
+    }
+
+    .light-fixture.active {
+      background: #fbbf24;
+      box-shadow: 0 0 40px #fbbf24, 0 0 80px rgba(251, 191, 36, 0.5);
+    }
+
+    /* Fan Animation */
+    .fan-fixture {
+      width: 50px;
+      height: 50px;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .fan-blade {
+      position: absolute;
+      width: 45px;
+      height: 8px;
+      background: #6b7280;
+      border-radius: 4px;
+      transform-origin: center;
+    }
+
+    .fan-blade:nth-child(1) { transform: rotate(0deg); }
+    .fan-blade:nth-child(2) { transform: rotate(60deg); }
+    .fan-blade:nth-child(3) { transform: rotate(120deg); }
+
+    .fan-spinning {
+      animation: spin 1s linear infinite;
+    }
+
+    .fan-speed-low { animation-duration: 0.8s; }
+    .fan-speed-med { animation-duration: 0.4s; }
+    .fan-speed-high { animation-duration: 0.15s; }
+
+    @keyframes spin {
+      100% { transform: rotate(360deg); }
+    }
+
+    /* Classroom Floor & Elements */
+    .classroom-floor {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      height: 200px;
+    }
+
+    .whiteboard {
+      width: 180px;
+      height: 100px;
+      background: #1e293b;
+      border: 3px solid #475569;
+      border-radius: 6px;
+      padding: 0.5rem;
+      font-size: 0.7rem;
+      color: #94a3b8;
+      font-family: var(--font-code);
+    }
+
+    .desk-area {
+      display: flex;
+      gap: 1rem;
+    }
+
+    .desk {
+      width: 70px;
+      height: 50px;
+      background: #334155;
+      border-radius: 8px;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .avatar {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: var(--primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+      font-size: 0.75rem;
+      color: white;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.4);
+      animation: popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+
+    .avatar.teacher { background: var(--secondary); }
+
+    @keyframes popIn {
+      0% { transform: scale(0); }
+      100% { transform: scale(1); }
+    }
+
+    /* Simulation Control Buttons */
+    .controls-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+      gap: 0.75rem;
+      margin-top: 1rem;
+    }
+
+    /* Sensors Panel */
+    .sensor-card {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border-card);
+      border-radius: 12px;
+      padding: 1rem;
+      margin-bottom: 1rem;
+    }
+
+    .sensor-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.5rem;
+      font-size: 0.875rem;
+      font-weight: 600;
+    }
+
+    .sensor-value {
+      font-family: var(--font-code);
+      color: var(--primary);
+      font-weight: 700;
+    }
+
+    .range-slider {
+      width: 100%;
+      height: 6px;
+      background: #1f2937;
+      border-radius: 3px;
+      outline: none;
+      accent-color: var(--primary);
+    }
+
+    .status-badge {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #4b5563;
+    }
+
+    .status-badge.active {
+      background: var(--accent);
+      box-shadow: 0 0 10px var(--accent);
+    }
+
+    /* Terminal/AI Log */
+    .ai-terminal {
+      background: #05070f;
+      border: 1px solid var(--border-card);
+      border-radius: 12px;
+      padding: 1rem;
+      font-family: var(--font-code);
+      font-size: 0.8rem;
+      height: 160px;
+      overflow-y: auto;
+      color: #34d399;
+    }
+
+    .terminal-line {
+      margin-bottom: 0.4rem;
+      opacity: 0.9;
+    }
+
+    .terminal-time {
+      color: var(--text-muted);
+      margin-right: 0.5rem;
+    }
+
+    /* Metrics Overview Grid */
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 1rem;
+      margin-bottom: 2rem;
+    }
+
+    .metric-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-card);
+      border-radius: 12px;
+      padding: 1.25rem;
+    }
+
+    .metric-title {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-bottom: 0.5rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .metric-value {
+      font-size: 1.8rem;
+      font-weight: 800;
+      font-family: var(--font-code);
+      color: var(--text-main);
+    }
+
+    .metric-sub {
+      font-size: 0.75rem;
+      color: var(--accent);
+      margin-top: 0.25rem;
+    }
+
+    /* Dashboard Charts Layout */
+    .charts-grid {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 1.5rem;
+    }
+
+    /* Attendance Modal Popup Card */
+    .modal-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      background: rgba(0, 0, 0, 0.75);
+      backdrop-filter: blur(8px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 200;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease;
+    }
+
+    .modal-overlay.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .attendance-card {
+      background: #111827;
+      border: 1px solid var(--primary);
+      box-shadow: 0 0 30px rgba(59, 130, 246, 0.3);
+      border-radius: 16px;
+      padding: 2rem;
+      width: 340px;
+      text-align: center;
+      transform: translateY(20px);
+      transition: transform 0.3s ease;
+    }
+
+    .modal-overlay.active .attendance-card {
+      transform: translateY(0);
+    }
+
+    .student-photo {
+      width: 90px;
+      height: 90px;
+      border-radius: 50%;
+      margin: 0 auto 1rem;
+      border: 3px solid var(--primary);
+      object-fit: cover;
+      background: #1f2937;
+    }
+
+    /* Features Section Cards */
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 1.25rem;
+      margin-bottom: 3rem;
+    }
+
+    .feature-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-card);
+      border-radius: 12px;
+      padding: 1.5rem;
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+
+    .feature-card:hover {
+      transform: translateY(-3px);
+      border-color: rgba(59, 130, 246, 0.4);
+    }
+
+    .feature-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: rgba(59, 130, 246, 0.1);
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 1rem;
+      font-weight: bold;
+    }
+
+    /* Responsive Adjustments */
+    @media (max-width: 1024px) {
+      .grid-main, .charts-grid {
+        grid-template-columns: 1fr;
+      }
+      .nav-links { display: none; }
+      .hero h1 { font-size: 2.2rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Ambient Glow Effects -->
+  <div class="ambient-bg">
+    <div class="glow-orb glow-1"></div>
+    <div class="glow-orb glow-2"></div>
+    <div class="glow-orb glow-3"></div>
+  </div>
+
+  <!-- Navigation -->
+  <nav>
+    <div class="logo">
+      <span>⚡</span> SmartClass AI
+    </div>
+    <ul class="nav-links">
+      <li><a href="#hero">Home</a></li>
+      <li><a href="#features">Features</a></li>
+      <li><a href="#simulation">Live Simulation</a></li>
+      <li><a href="#dashboard">Dashboard</a></li>
+      <li><a href="#tech">Tech Stack</a></li>
+    </ul>
+    <button class="btn btn-primary" onclick="scrollToSim()">Start Live Demo</button>
+  </nav>
+
+  <div class="container">
+    
+    <!-- Hero Section -->
+    <section class="hero" id="hero">
+      <div class="hero-badge">🚀 Next-Gen IoT & AI Automation</div>
+      <h1>Smart Classroom Energy & Attendance Platform</h1>
+      <p>Automating thermal comfort, smart illumination, and facial recognition attendance to maximize institutional energy efficiency.</p>
+      <div style="display: flex; gap: 1rem; justify-content: center;">
+        <button class="btn btn-primary" onclick="scrollToSim()">Explore Simulation</button>
+        <button class="btn btn-outline" onclick="resetSim()">Reset Playground</button>
+      </div>
+    </section>
+
+    <!-- Metrics Bar -->
+    <div class="metrics-grid">
+      <div class="metric-card">
+        <div class="metric-title">Occupancy</div>
+        <div class="metric-value" id="val-occupants">0</div>
+        <div class="metric-sub" id="sub-occupants">Classroom Empty</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-title">Active Load</div>
+        <div class="metric-value" id="val-power">0 W</div>
+        <div class="metric-sub" id="sub-power">Energy Saving Mode</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-title">Attendance Rate</div>
+        <div class="metric-value" id="val-attendance">0%</div>
+        <div class="metric-sub" id="sub-attendance">0 Marked Today</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-title">Est. Savings</div>
+        <div class="metric-value" id="val-savings">$14.20</div>
+        <div class="metric-sub">⚡ ~34 kWh saved this week</div>
+      </div>
+    </div>
+
+    <!-- Live Interactive Simulation Section -->
+    <section class="section-header" id="simulation">
+      <h2 class="section-title">Virtual Classroom Sandbox</h2>
+      <p class="section-desc">Interact with the control center below to trigger occupancy, adjust environment sensors, and test real-time AI automation logic.</p>
+    </section>
+
+    <div class="grid-main">
+      
+      <!-- Left: Room Canvas & Controls -->
+      <div class="glass-card">
+        <!-- Visual Canvas -->
+        <div class="classroom-canvas day-mode" id="room-canvas">
+          
+          <!-- Ceiling Fixtures -->
+          <div class="ceiling-fixtures">
+            <div class="light-fixture" id="light-1"></div>
+            
+            <div class="fan-fixture" id="fan-1">
+              <div class="fan-blade"></div>
+              <div class="fan-blade"></div>
+              <div class="fan-blade"></div>
+            </div>
+
+            <div class="light-fixture" id="light-2"></div>
+          </div>
+
+          <!-- Classroom Floor Plan Visuals -->
+          <div class="classroom-floor">
+            <div class="whiteboard">
+              AI SYSTEM READY<br>
+              > PIR: ACTIVE<br>
+              > LDR: ONLINE<br>
+              > CAM: SCANNING
+            </div>
+
+            <div class="desk-area">
+              <div class="desk" id="desk-teacher">
+                <!-- Teacher Avatar dynamically injected -->
+              </div>
+              <div class="desk" id="desk-1">
+                <!-- Student Avatars dynamically injected -->
+              </div>
+              <div class="desk" id="desk-2"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Simulation Control Buttons -->
+        <div class="controls-grid">
+          <button class="btn btn-outline" onclick="addStudent()">+ Student Enter</button>
+          <button class="btn btn-outline" onclick="removeStudent()">- Student Leave</button>
+          <button class="btn btn-outline" onclick="toggleTeacher()">Toggle Teacher</button>
+          <button class="btn btn-primary" onclick="triggerFaceScan()">Face Scan</button>
+          <button class="btn btn-primary" onclick="triggerRFID()">RFID Scan</button>
+          <button class="btn btn-outline" onclick="toggleDayNight()">Toggle Day/Night</button>
+        </div>
+      </div>
+
+      <!-- Right: Sensors & AI Decision Engine -->
+      <div style="display: flex; flex-direction: column; gap: 1rem;">
+        
+        <!-- Sensors Panel -->
+        <div class="glass-card" style="padding: 1.25rem;">
+          <h3 style="font-size: 1rem; margin-bottom: 1rem;">Hardware Sensors</h3>
+          
+          <!-- PIR Motion -->
+          <div class="sensor-card">
+            <div class="sensor-header">
+              <span>PIR Motion Sensor</span>
+              <span class="status-badge" id="pir-badge"></span>
+            </div>
+            <div class="sensor-value" id="pir-text" style="font-size: 0.85rem;">No Motion Detected</div>
+          </div>
+
+          <!-- LDR Ambient Light Slider -->
+          <div class="sensor-card">
+            <div class="sensor-header">
+              <span>LDR Light Intensity</span>
+              <span class="sensor-value" id="ldr-val">80%</span>
+            </div>
+            <input type="range" class="range-slider" id="ldr-slider" min="0" max="100" value="80" oninput="updateLDR(this.value)">
+          </div>
+
+          <!-- DHT11 Temperature Slider -->
+          <div class="sensor-card">
+            <div class="sensor-header">
+              <span>DHT11 Temperature</span>
+              <span class="sensor-value" id="temp-val">22°C</span>
+            </div>
+            <input type="range" class="range-slider" id="temp-slider" min="15" max="45" value="22" oninput="updateTemp(this.value)">
+          </div>
+        </div>
+
+        <!-- AI Terminal Log -->
+        <div class="glass-card" style="padding: 1.25rem;">
+          <h3 style="font-size: 1rem; margin-bottom: 0.75rem;">AI Logic Stream</h3>
+          <div class="ai-terminal" id="ai-log">
+            <!-- Terminal outputs injected here -->
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Analytics Dashboard -->
+    <section class="section-header" id="dashboard" style="margin-top: 3rem;">
+      <h2 class="section-title">Live Analytics Dashboard</h2>
+      <p class="section-desc">Real-time performance metrics synced dynamically with environmental load parameters.</p>
+    </section>
+
+    <div class="charts-grid" style="margin-bottom: 3rem;">
+      <div class="glass-card">
+        <h3 style="font-size: 1rem; margin-bottom: 1rem;">Power Consumption Trend (Watts)</h3>
+        <canvas id="powerChart" height="140"></canvas>
+      </div>
+
+      <div class="glass-card">
+        <h3 style="font-size: 1rem; margin-bottom: 1rem;">Energy Distribution</h3>
+        <canvas id="distributionChart" height="140"></canvas>
+      </div>
+    </div>
+
+    <!-- System Features Section -->
+    <section class="section-header" id="features">
+      <h2 class="section-title">Platform Capabilities</h2>
+      <p class="section-desc">Designed to combine embedded IoT microcontrollers with computer vision models.</p>
+    </section>
+
+    <div class="features-grid">
+      <div class="feature-card">
+        <div class="feature-icon">👁️</div>
+        <h3>Face Recognition</h3>
+        <p style="color: var(--text-muted); font-size: 0.875rem; margin-top: 0.5rem;">Identifies enrolled students instantly using OpenCV embeddings and logs attendance to Firebase.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">💡</div>
+        <h3>Smart Lighting Logic</h3>
+        <p style="color: var(--text-muted); font-size: 0.875rem; margin-top: 0.5rem;">Calculates natural ambient illumination via LDR sensors to prevent unnecessary bulb usage.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">🌀</div>
+        <h3>Adaptive Fan Speed</h3>
+        <p style="color: var(--text-muted); font-size: 0.875rem; margin-top: 0.5rem;">Dynamically maps DHT11 thermal readings across 4 speed stages to regulate classroom temperature.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">📊</div>
+        <h3>Energy Analytics</h3>
+        <p style="color: var(--text-muted); font-size: 0.875rem; margin-top: 0.5rem;">Continuous power metering calculates operational savings and carbon reduction statistics.</p>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Modal Facial Recognition Card -->
+  <div class="modal-overlay" id="attendance-modal">
+    <div class="attendance-card">
+      <div style="font-size: 0.8rem; color: var(--accent); font-weight: 700; margin-bottom: 0.5rem;">CONFIRMED ATTENDANCE</div>
+      <div class="student-photo" style="display: flex; align-items: center; justify-content: center; font-size: 2rem;">👤</div>
+      <h3 id="modal-name">Alex Morgan</h3>
+      <p id="modal-id" style="color: var(--text-muted); font-size: 0.85rem; font-family: var(--font-code);">ID: CS-2026-894</p>
+      <div style="margin-top: 1rem; padding: 0.5rem; background: rgba(16, 185, 129, 0.1); border-radius: 8px; color: var(--accent); font-size: 0.8rem; font-weight: 600;">
+        Successfully Marked
+      </div>
+    </div>
+  </div>
+
+  <!-- JavaScript Application Logic -->
+  <script>
+    // System State Variables
+    const state = {
+      students: 0,
+      hasTeacher: false,
+      temperature: 22,
+      lightIntensity: 80,
+      isDayMode: true,
+      lightsOn: false,
+      fanSpeed: 0, // 0: OFF, 1: Low, 2: Med, 3: High
+      attendanceCount: 0,
+      totalRegistered: 30,
+      powerHistory: [10, 10, 10, 10, 10, 10, 10, 10, 10, 10]
+    };
+
+    // Chart instances
+    let powerChart, distributionChart;
+
+    // Initialize Application on Load
+    document.addEventListener('DOMContentLoaded', () => {
+      initCharts();
+      logAI("System initialized. Monitoring hardware streams...");
+      evaluateAutomation();
+    });
+
+    // AI Terminal Output Helper
+    function logAI(message) {
+      const logContainer = document.getElementById('ai-log');
+      const time = new Date().toLocaleTimeString('en-US', { hour12: false });
+      const line = document.createElement('div');
+      line.className = 'terminal-line';
+      line.innerHTML = `<span class="terminal-time">[${time}]</span> ${message}`;
+      logContainer.appendChild(line);
+      logContainer.scrollTop = logContainer.scrollHeight;
+    }
+
+    // Main Rule Engine Logic
+    function evaluateAutomation() {
+      const totalOccupants = state.students + (state.hasTeacher ? 1 : 0);
+      const isOccupied = totalOccupants > 0;
+
+      // Update PIR Motion Status
+      const pirBadge = document.getElementById('pir-badge');
+      const pirText = document.getElementById('pir-text');
+      if (isOccupied) {
+        pirBadge.classList.add('active');
+        pirText.innerText = "Motion Detected (" + totalOccupants + " Occupants)";
+      } else {
+        pirBadge.classList.remove('active');
+        pirText.innerText = "No Motion Detected";
+      }
+
+      // Smart Lighting Rules
+      const lightsOffThreshold = 70;
+      const light1 = document.getElementById('light-1');
+      const light2 = document.getElementById('light-2');
+
+      if (isOccupied && state.lightIntensity <= lightsOffThreshold) {
+        if (!state.lightsOn) {
+          state.lightsOn = true;
+          logAI("Low ambient light (" + state.lightIntensity + "%). Smart lights TURNED ON.");
+        }
+      } else {
+        if (state.lightsOn) {
+          state.lightsOn = false;
+          if (!isOccupied) {
+            logAI("Room empty. Turning off overhead lights.");
+          } else {
+            logAI("Sufficient sunlight (" + state.lightIntensity + "%). Lights DIMMED / OFF.");
+          }
+        }
+      }
+
+      if (state.lightsOn) {
+        light1.classList.add('active');
+        light2.classList.add('active');
+      } else {
+        light1.classList.remove('active');
+        light2.classList.remove('active');
+      }
+
+      // Thermal Fan Speed Rules
+      const fanEl = document.getElementById('fan-1');
+      let previousFanSpeed = state.fanSpeed;
+
+      if (!isOccupied) {
+        state.fanSpeed = 0;
+      } else {
+        if (state.temperature <= 24) state.fanSpeed = 0;
+        else if (state.temperature <= 30) state.fanSpeed = 1;
+        else if (state.temperature <= 36) state.fanSpeed = 2;
+        else state.fanSpeed = 3;
+      }
+
+      if (previousFanSpeed !== state.fanSpeed) {
+        logAI("Temperature: " + state.temperature + "°C. Fan set to Speed Level " + state.fanSpeed);
+      }
+
+      // Update Fan Visuals
+      fanEl.className = 'fan-fixture';
+      if (state.fanSpeed > 0) {
+        fanEl.classList.add('fan-spinning');
+        if (state.fanSpeed === 1) fanEl.classList.add('fan-speed-low');
+        if (state.fanSpeed === 2) fanEl.classList.add('fan-speed-med');
+        if (state.fanSpeed === 3) fanEl.classList.add('fan-speed-high');
+      }
+
+      // Calculate Total Power Consumption
+      let lightPower = state.lightsOn ? 80 : 0; // 80 Watts total
+      let fanPower = state.fanSpeed * 35; // 35W per speed stage
+      let totalPower = isOccupied ? (lightPower + fanPower + 20) : 5; // Base standby power
+
+      // Update Metrics UI
+      document.getElementById('val-occupants').innerText = totalOccupants;
+      document.getElementById('sub-occupants').innerText = isOccupied ? "Class Active" : "Classroom Empty";
+      document.getElementById('val-power').innerText = totalPower + " W";
+      document.getElementById('sub-power').innerText = state.lightsOn ? "Lights Active" : "Standby Efficiency";
+
+      // Dynamic Chart Update
+      updateChartData(totalPower, lightPower, fanPower);
+    }
+
+    // Classroom Control Functions
+    function addStudent() {
+      if (state.students < 6) {
+        state.students++;
+        renderAvatars();
+        logAI("Student entered classroom.");
+        evaluateAutomation();
+      }
+    }
+
+    function removeStudent() {
+      if (state.students > 0) {
+        state.students--;
+        renderAvatars();
+        logAI("Student departed.");
+        evaluateAutomation();
+      }
+    }
+
+    function toggleTeacher() {
+      state.hasTeacher = !state.hasTeacher;
+      renderAvatars();
+      logAI(state.hasTeacher ? "Instructor present." : "Instructor departed.");
+      evaluateAutomation();
+    }
+
+    function renderAvatars() {
+      const desk1 = document.getElementById('desk-1');
+      const deskTeacher = document.getElementById('desk-teacher');
+      
+      desk1.innerHTML = '';
+      deskTeacher.innerHTML = '';
+
+      if (state.hasTeacher) {
+        deskTeacher.innerHTML = '<div class="avatar teacher">T</div>';
+      }
+
+      for (let i = 0; i < state.students; i++) {
+        desk1.innerHTML += `<div class="avatar">S${i+1}</div>`;
+      }
+    }
+
+    function updateLDR(val) {
+      state.lightIntensity = parseInt(val);
+      document.getElementById('ldr-val').innerText = val + "%";
+      evaluateAutomation();
+    }
+
+    function updateTemp(val) {
+      state.temperature = parseInt(val);
+      document.getElementById('temp-val').innerText = val + "°C";
+      evaluateAutomation();
+    }
+
+    function toggleDayNight() {
+      state.isDayMode = !state.isDayMode;
+      const canvas = document.getElementById('room-canvas');
+      if (state.isDayMode) {
+        canvas.className = 'classroom-canvas day-mode';
+        updateLDR(80);
+      } else {
+        canvas.className = 'classroom-canvas night-mode';
+        updateLDR(15);
+      }
+    }
+
+    // Facial Recognition Scan Modal Trigger
+    function triggerFaceScan() {
+      const studentsList = [
+        { name: "Alex Morgan", id: "CS-2026-894" },
+        { name: "Sarah Chen", id: "CS-2026-512" },
+        { name: "David Kumar", id: "CS-2026-108" }
+      ];
+      const selected = studentsList[Math.floor(Math.random() * studentsList.length)];
+      
+      document.getElementById('modal-name').innerText = selected.name;
+      document.getElementById('modal-id').innerText = "ID: " + selected.id;
+
+      const modal = document.getElementById('attendance-modal');
+      modal.classList.add('active');
+
+      state.attendanceCount = Math.min(state.attendanceCount + 1, state.totalRegistered);
+      const rate = Math.round((state.attendanceCount / state.totalRegistered) * 100);
+      
+      document.getElementById('val-attendance').innerText = rate + "%";
+      document.getElementById('sub-attendance').innerText = state.attendanceCount + " Marked Today";
+
+      logAI("Face Recognition: " + selected.name + " (" + selected.id + ") verified.");
+
+      setTimeout(() => {
+        modal.classList.remove('active');
+      }, 2200);
+    }
+
+    function triggerRFID() {
+      triggerFaceScan();
+    }
+
+    function resetSim() {
+      state.students = 0;
+      state.hasTeacher = false;
+      renderAvatars();
+      updateLDR(80);
+      updateTemp(22);
+      logAI("Playground reset to default configuration.");
+      evaluateAutomation();
+    }
+
+    function scrollToSim() {
+      document.getElementById('simulation').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    // Chart.js Visualization Setup
+    function initCharts() {
+      const ctxPower = document.getElementById('powerChart').getContext('2d');
+      powerChart = new Chart(ctxPower, {
+        type: 'line',
+        data: {
+          labels: ['10s ago', '9s', '8s', '7s', '6s', '5s', '4s', '3s', '2s', 'Now'],
+          datasets: [{
+            label: 'Watts',
+            data: state.powerHistory,
+            borderColor: '#3b82f6',
+            backgroundColor: 'rgba(59, 130, 246, 0.1)',
+            fill: true,
+            tension: 0.4
+          }]
+        },
+        options: {
+          responsive: true,
+          plugins: { legend: { display: false } },
+          scales: {
+            x: { grid: { color: 'rgba(255,255,255,0.05)' } },
+            y: { grid: { color: 'rgba(255,255,255,0.05)' }, min: 0, max: 200 }
+          }
+        }
+      });
+
+      const ctxDist = document.getElementById('distributionChart').getContext('2d');
+      distributionChart = new Chart(ctxDist, {
+        type: 'doughnut',
+        data: {
+          labels: ['Lighting', 'HVAC Fans', 'Standby'],
+          datasets: [{
+            data: [0, 0, 5],
+            backgroundColor: ['#fbbf24', '#3b82f6', '#4b5563'],
+            borderWidth: 0
+          }]
+        },
+        options: {
+          responsive: true,
+          plugins: { legend: { position: 'bottom', labels: { color: '#9ca3af' } } }
+        }
+      });
+    }
+
+    function updateChartData(totalPower, lightPower, fanPower) {
+      if (!powerChart) return;
+      
+      // Update line chart history
+      state.powerHistory.shift();
+      state.powerHistory.push(totalPower);
+      powerChart.data.datasets[0].data = state.powerHistory;
+      powerChart.update();
+
+      // Update doughnut distribution
+      distributionChart.data.datasets[0].data = [lightPower, fanPower, 5];
+      distributionChart.update();
+    }
+  </script>
+</body>
+</html>
